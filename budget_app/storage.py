@@ -96,7 +96,11 @@ def read_budget(record: dict) -> tuple[str, int]:
 
 
 class LedgerStore:
-    """Own the persistent files and the ordering invariant of the transaction stream."""
+    """Own JSONL persistence, the process lock, and atomic file replacement.
+
+    Readers receive a validated, newest-first stream. BudgetService supplies
+    the business rules that decide which transactions and categories change.
+    """
 
     def __init__(self, directory: Path):
         self.directory = directory

@@ -36,6 +36,8 @@ def report_error(message: str, hint: str) -> None:
 
 
 def cli_errors(function: Callable[Parameters, int]) -> Callable[Parameters, int]:
+    """Give CLI entry points a shared error message, hint, and exit status."""
+
     @wraps(function)
     def call(*args: Parameters.args, **kwargs: Parameters.kwargs) -> int:
         try:

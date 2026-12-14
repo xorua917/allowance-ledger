@@ -29,6 +29,12 @@ def missing_transaction(identifier: str) -> LedgerError:
 
 
 class BudgetService:
+    """Apply category, transaction, and budget rules using a LedgerStore.
+
+    The service accepts typed values and returns records or summaries. The CLI
+    handles terminal input and output, and the store handles JSONL and locks.
+    """
+
     def __init__(self, store: LedgerStore):
         self.store = store
 
