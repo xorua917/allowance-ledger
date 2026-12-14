@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="576" height="261" viewBox="0 0 576 261" role="img" aria-labelledby="title description">
+  <title id="title">Python 메모리 피크</title>
+  <desc id="description">한 건씩 소비 0.064 MiB, 리스트에 전체 적재 48.04 MiB.</desc>
+  <style>
+    text { fill: #153B36; font: 20px system-ui, 'Segoe UI', 'Noto Sans CJK KR', sans-serif; }
+    .title { font-size: 29px; font-weight: 700; }
+    .meta { fill: #4D6762; font-size: 17px; }
+    .number, .tick, .key { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; }
+    .number { font-size: 19px; font-weight: 650; }
+    .tick { fill: #4D6762; font-size: 16px; }
+    .key { font-size: 36px; font-weight: 700; }
+    .rule { stroke: #DCE3DC; }
+    .tick-mark { stroke: #5F7672; }
+    .read { fill: #0D796E; }
+    .write { fill: #B9544B; }
+    .stream-mark { stroke: #0D796E; stroke-width: 2; }
+  </style>
+  <rect x="0.5" y="0.5" width="575" height="260" rx="12" fill="#F8F6F0" stroke="#CDD9D1"/>
+  <text x="30" y="47" class="title" text-anchor="start">Python 메모리 피크</text>
+  <text x="30" y="77" class="meta" text-anchor="start">거래 100,000건 전체 순회 · tracemalloc · MiB</text>
+  <text x="30" y="114" class="label" text-anchor="start">한 건씩 소비</text>
+  <text x="546" y="114" class="number" text-anchor="end">0.064 MiB</text>
+  <line x1="30.000" y1="132" x2="546.000" y2="132" class="rule"/>
+  <line x1="30.659" y1="125" x2="30.659" y2="139" class="stream-mark"/>
+  <text x="30" y="170" class="label" text-anchor="start">리스트에 전체 적재</text>
+  <text x="546" y="170" class="number" text-anchor="end">48.04 MiB</text>
+  <line x1="30.000" y1="188" x2="546.000" y2="188" class="rule"/>
+  <rect x="30" y="183" width="495.814" height="10" class="write"/>
+  <line x1="30.000" y1="211" x2="30.000" y2="218" class="tick-mark"/>
+  <text x="30" y="241" class="tick" text-anchor="start">0</text>
+  <line x1="133.200" y1="211" x2="133.200" y2="218" class="tick-mark"/>
+  <text x="133.2" y="241" class="tick" text-anchor="middle">10</text>
+  <line x1="236.400" y1="211" x2="236.400" y2="218" class="tick-mark"/>
+  <text x="236.4" y="241" class="tick" text-anchor="middle">20</text>
+  <line x1="339.600" y1="211" x2="339.600" y2="218" class="tick-mark"/>
+  <text x="339.6" y="241" class="tick" text-anchor="middle">30</text>
+  <line x1="442.800" y1="211" x2="442.800" y2="218" class="tick-mark"/>
+  <text x="442.8" y="241" class="tick" text-anchor="middle">40</text>
+  <line x1="546.000" y1="211" x2="546.000" y2="218" class="tick-mark"/>
+  <text x="546" y="241" class="tick" text-anchor="end">50</text>
+</svg>

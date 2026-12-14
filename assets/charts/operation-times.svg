@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="576" height="399" viewBox="0 0 576 399" role="img" aria-labelledby="title description">
+  <title id="title">거래 처리 시간</title>
+  <desc id="description">로그 눈금의 중앙값. 최신 거래 20건 1.01 ms, 최근 한 달 요약 13.44 ms, 전체 태그 검색 382.13 ms, 가장 오래된 거래 수정 1,089.39 ms, CSV 가져오기 2,995.73 ms</desc>
+  <style>
+    text { fill: #153B36; font: 20px system-ui, 'Segoe UI', 'Noto Sans CJK KR', sans-serif; }
+    .title { font-size: 29px; font-weight: 700; }
+    .meta { fill: #4D6762; font-size: 17px; }
+    .number, .tick, .key { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; }
+    .number { font-size: 19px; font-weight: 650; }
+    .tick { fill: #4D6762; font-size: 16px; }
+    .key { font-size: 36px; font-weight: 700; }
+    .rule { stroke: #DCE3DC; }
+    .tick-mark { stroke: #5F7672; }
+    .read { fill: #0D796E; }
+    .write { fill: #B9544B; }
+    .stream-mark { stroke: #0D796E; stroke-width: 2; }
+  </style>
+  <rect x="0.5" y="0.5" width="575" height="398" rx="12" fill="#F8F6F0" stroke="#CDD9D1"/>
+  <text x="30" y="47" class="title" text-anchor="start">거래 처리 시간</text>
+  <text x="30" y="77" class="meta" text-anchor="start">가상 거래 100,000건 · 중앙값 · 로그 눈금 (ms)</text>
+  <text x="30" y="112" class="label" text-anchor="start">최신 거래 20건</text>
+  <text x="546" y="112" class="number" text-anchor="end">1.01 ms</text>
+  <line x1="30.000" y1="128" x2="546.000" y2="128" class="rule"/>
+  <circle cx="30.762" cy="128" r="5.5" class="read"/>
+  <text x="30" y="156" class="label" text-anchor="start">최근 한 달 요약</text>
+  <text x="546" y="156" class="number" text-anchor="end">13.44 ms</text>
+  <line x1="30.000" y1="172" x2="546.000" y2="172" class="rule"/>
+  <circle cx="175.570" cy="172" r="5.5" class="read"/>
+  <text x="30" y="200" class="label" text-anchor="start">전체 태그 검색</text>
+  <text x="546" y="200" class="number" text-anchor="end">382.13 ms</text>
+  <line x1="30.000" y1="216" x2="546.000" y2="216" class="rule"/>
+  <circle cx="363.105" cy="216" r="5.5" class="read"/>
+  <text x="30" y="244" class="label" text-anchor="start">가장 오래된 거래 수정</text>
+  <text x="546" y="244" class="number" text-anchor="end">1,089.39 ms</text>
+  <line x1="30.000" y1="260" x2="546.000" y2="260" class="rule"/>
+  <circle cx="421.797" cy="260" r="5.5" class="write"/>
+  <text x="30" y="288" class="label" text-anchor="start">CSV 가져오기</text>
+  <text x="546" y="288" class="number" text-anchor="end">2,995.73 ms</text>
+  <line x1="30.000" y1="304" x2="546.000" y2="304" class="rule"/>
+  <circle cx="478.469" cy="304" r="5.5" class="write"/>
+  <line x1="30.000" y1="320" x2="30.000" y2="326" class="tick-mark"/>
+  <text x="30" y="348" class="tick" text-anchor="start">1</text>
+  <line x1="159.000" y1="320" x2="159.000" y2="326" class="tick-mark"/>
+  <text x="159" y="348" class="tick" text-anchor="middle">10</text>
+  <line x1="288.000" y1="320" x2="288.000" y2="326" class="tick-mark"/>
+  <text x="288" y="348" class="tick" text-anchor="middle">100</text>
+  <line x1="417.000" y1="320" x2="417.000" y2="326" class="tick-mark"/>
+  <text x="417" y="348" class="tick" text-anchor="middle">1,000</text>
+  <line x1="546.000" y1="320" x2="546.000" y2="326" class="tick-mark"/>
+  <text x="546" y="348" class="tick" text-anchor="end">10,000</text>
+  <text x="30" y="377" class="meta" text-anchor="start">Windows 11 · Python 3.12.14 · 3회 측정</text>
+</svg>

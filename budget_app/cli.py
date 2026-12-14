@@ -6,6 +6,7 @@ from contextlib import closing
 import csv
 from functools import wraps
 from pathlib import Path
+from shutil import get_terminal_size
 import sqlite3
 import sys
 from typing import ParamSpec
@@ -15,7 +16,7 @@ from .models import (
     DateRange, EntryType, LedgerError, RecurringRule, Transaction, TransactionPatch, category_name,
     parse_day, parse_month, parse_tags, parse_type, positive_integer, transaction_id,
 )
-from .reporting import summary_lines, table_lines
+from .reporting import compact_entry_lines, compact_summary_lines, summary_lines, table_lines
 from .service import BudgetService
 from .storage import LedgerStore
 
@@ -66,6 +67,13 @@ def show(lines: Iterable[str]) -> None:
         print(line)
 
 
+def show_entries(entries: Iterable[Transaction], view: str) -> None:
+    if view == "compact":
+        show(compact_entry_lines(entries, get_terminal_size().columns))
+    else:
+        show(table_lines(entries))
+
+
 def ask_details() -> tuple[EntryType, str, int, str, tuple[str, ...]]:
     kind = parse_type(input("타입(income/expense): "))
     category = category_name(input("카테고리: "))
@@ -85,7 +93,7 @@ def add(service: BudgetService, args: Arguments) -> None:
 
 def list_entries(service: BudgetService, args: Arguments) -> None:
     with closing(service.entries(limit=positive_integer(args.limit, "조회 건수"))) as entries:
-        show(table_lines(entries))
+        show_entries(entries, args.view)
 
 
 def search(service: BudgetService, args: Arguments) -> None:
@@ -94,7 +102,7 @@ def search(service: BudgetService, args: Arguments) -> None:
     category = category_name(args.category) if args.category is not None else None
     kind = parse_type(args.type) if args.type is not None else None
     with closing(service.entries(period=period, category=category, kind=kind, keyword=args.q, tag=args.tag)) as entries:
-        show(table_lines(entries))
+        show_entries(entries, args.view)
 
 
 def update(service: BudgetService, args: Arguments) -> None:
@@ -122,7 +130,11 @@ def delete(service: BudgetService, args: Arguments) -> None:
 
 def summary(service: BudgetService, args: Arguments) -> None:
     month = parse_month(args.month)
-    show(summary_lines(month, service.summary(month, positive_integer(args.top, "TOP 건수"))))
+    totals = service.summary(month, positive_integer(args.top, "TOP 건수"))
+    if args.view == "compact":
+        show(compact_summary_lines(month, totals, get_terminal_size().columns))
+    else:
+        show(summary_lines(month, totals))
 
 
 def set_budget(service: BudgetService, args: Arguments) -> None:
@@ -247,6 +259,9 @@ def parser_for_ledger() -> LedgerParser:
     report = command(root, "summary", "월별 수입·지출·잔액과 예산", summary)
     option(report, "month", required=True, metavar="YYYY-MM")
     option(report, "top", default="3", metavar="N", help="지출 카테고리 건수 (기본: 3)")
+    for display in (listing, finder, report):
+        option(display, "view", choices=("standard", "compact"), default="standard",
+               help="출력 보기 (기본: standard)")
     budgets = commands(command(root, "budget", "월 예산 관리"), "budget_action")
     setter = command(budgets, "set", "월 예산 설정", set_budget)
     option(setter, "month", required=True, metavar="YYYY-MM")
