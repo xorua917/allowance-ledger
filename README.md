@@ -6,7 +6,7 @@
 
 **Python 3.10+** · **Standard Library** · **JSONL** · **CSV**
 
-[빠른 시작](#빠른-시작) · [주요 기능](#주요-기능) · [설계와 데이터 안전성](#설계와-데이터-안전성) · [10만 건 성능](#10만-건-성능) · [상세 문서](#상세-문서)
+[빠른 시작](#빠른-시작) · [주요 기능](#주요-기능) · [보너스 미션](#보너스-미션-수행-결과) · [설계와 데이터 안전성](#설계와-데이터-안전성) · [10만 건 성능](#10만-건-성능) · [상세 문서](#상세-문서)
 
 ## 터미널 미리보기
 
@@ -61,6 +61,17 @@ python -m budget_app summary -month 2026-01 -view compact
 | 정리 · 카테고리와 월별 반복 거래 관리 | `category list` · `recurring generate -month 2026-02` |
 | 교환 · UTF-8 CSV 가져오기와 내보내기 | `import -from january.csv` · `export -month 2026-01 -out report.csv` |
 | 보호 · 저장 파일과 ZIP 백업 관리 | `backup` · `list -data-dir ./household` |
+
+## 보너스 미션 수행 결과
+
+| 보너스 과제 | 구현 결과 | 검증 근거 |
+| --- | --- | --- |
+| 백업 기능 | `backup`으로 `data/backups/`에 UTC 타임스탬프를 담은 ZIP을 생성합니다. | [ZIP과 원본 일치](tests/test_budget_app.py#L299) |
+| 반복 내역 | `recurring add`로 규칙을 등록하고 `recurring generate -month 2026-02`로 대상 월의 거래를 생성합니다. | [말일 보정과 중복 방지](tests/test_budget_app.py#L310) |
+| 출력 표 정렬 | 표준 라이브러리로 `list`와 `search`의 기본 표에서 한글·영문 열을 맞춥니다. | [한글·영문 열 정렬](tests/test_budget_app.py#L319) |
+| 저장 원자성 | `update`와 `delete`는 같은 폴더의 임시 파일에 쓴 뒤 `os.replace`로 교체합니다. | [교체 실패 시 원본 보존](tests/test_budget_app.py#L203) |
+
+**보너스 과제 4개 구현 · 검증 테스트 4개 통과**
 
 ## 설계와 데이터 안전성
 
