@@ -58,7 +58,7 @@ python -m budget_app summary -month 2026-01 -top 2
 
 ## 저장 규격
 
-저장소를 처음 사용하는 명령은 현재 폴더에 `data/`와 없는 파일을 만듭니다. 이후 같은 폴더를 열면 기존 파일을 읽습니다. 별도의 가계부를 만들려면 `python -m budget_app list -data-dir ./household`처럼 경로를 지정합니다.
+거래나 카테고리에 처음 접근하면 현재 폴더의 `data/`에 필요한 파일을 만듭니다. 이후 같은 폴더를 열면 기존 파일을 읽습니다. 다른 가계부를 열려면 `python -m budget_app list -data-dir ./household`처럼 경로를 지정합니다.
 
 | 파일 | 저장하는 값 | 파일이 없을 때 |
 | --- | --- | --- |
@@ -71,10 +71,10 @@ python -m budget_app summary -month 2026-01 -top 2
 
 ### JSONL과 CSV
 
-| 형식 | 장점 | 비용 | 사용하는 곳 |
-| --- | --- | --- | --- |
-| JSONL | 한 물리적 줄이 한 거래라 제너레이터로 읽기 쉽습니다. 태그를 배열로 보존하고 선택 필드를 확장할 수 있습니다. | 키 이름이 각 행마다 반복되어 파일이 커집니다. | 애플리케이션의 영구 저장 |
-| CSV | 헤더를 공유해 이 예제에서는 파일이 더 작고, 스프레드시트나 다른 도구와 교환하기 쉽습니다. | 값이 텍스트로 전달되어 날짜와 금액을 해석해야 합니다. 쉼표·줄바꿈은 인용부호로 처리하고 태그 배열은 다시 분리해야 합니다. | 가져오기와 내보내기 |
+| 형식 | 장점 | 비용 |
+| --- | --- | --- |
+| **JSONL** | 거래를 한 줄씩 읽고 태그를 배열로 보존합니다. 선택 필드를 추가하기 쉽습니다. | 키 이름이 거래마다 반복되어 파일이 커집니다. |
+| **CSV** | 헤더를 공유해 이 예제에서는 파일이 더 작고, 스프레드시트와 교환하기 쉽습니다. | 날짜·금액의 타입을 복원하고 태그를 분리해야 합니다. 쉼표와 줄바꿈에는 인용부호가 필요합니다. |
 
 거래를 날짜 내림차순으로 저장하고 태그 배열을 보존해야 하므로 JSONL을 원본으로 선택했습니다. CSV는 호환성을 위해 교환 형식으로 사용합니다.
 
@@ -105,13 +105,13 @@ date,type,category,amount,memo,tags
 
 ```mermaid
 flowchart TB
-    CLI["CLI · cli.py"]
-    Service["BudgetService · 가계부 규칙"]
-    Store["LedgerStore · 파일과 잠금"]
+    CLI["CLI<br/>명령과 입출력"]
+    Service["BudgetService<br/>가계부 규칙"]
+    Store["LedgerStore<br/>파일과 잠금"]
     Data[("JSONL 파일")]
-    Model["Transaction · 거래 값"]
-    CSV["csv_io.py · CSV 검증과 변환"]
-    Report["reporting.py · 표와 요약 출력"]
+    Model["Transaction<br/>거래 값"]
+    CSV["csv_io.py<br/>검증·변환"]
+    Report["reporting.py<br/>표와 요약"]
 
     CLI --> Service
     CLI --> Report
