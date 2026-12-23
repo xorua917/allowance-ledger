@@ -9,7 +9,7 @@ from pathlib import Path
 from shutil import get_terminal_size
 import sqlite3
 import sys
-from typing import ParamSpec
+from typing import NoReturn, ParamSpec
 from uuid import uuid4
 
 from .models import (
@@ -27,7 +27,7 @@ Parameters = ParamSpec("Parameters")
 
 
 class LedgerParser(argparse.ArgumentParser):
-    def error(self, message: str) -> None:
+    def error(self, message: str) -> NoReturn:
         raise LedgerError(f"명령 또는 옵션을 확인하세요 ({message}).", f"{self.prog} -help")
 
 
@@ -54,9 +54,6 @@ def cli_errors(function: Callable[Parameters, int]) -> Callable[Parameters, int]
             report_error(f"파일 내용을 처리할 수 없습니다: {exc}", "UTF-8 인코딩과 CSV 헤더·따옴표를 확인하세요.")
         except (OSError, sqlite3.Error) as exc:
             report_error(f"파일 작업을 완료하지 못했습니다: {exc}", "파일 경로, 쓰기 권한 및 남은 저장 공간을 확인하세요.")
-        except Exception as exc:
-            report_error(f"명령 처리 중 문제가 발생했습니다: {type(exc).__name__}: {exc}",
-                         "원본 데이터는 보존하고 같은 명령의 입력과 저장 파일 형식을 확인하세요.")
         return 2
 
     return call
@@ -92,7 +89,10 @@ def add(service: BudgetService, args: Arguments) -> None:
 
 
 def list_entries(service: BudgetService, args: Arguments) -> None:
-    with closing(service.entries(limit=positive_integer(args.limit, "조회 건수"))) as entries:
+    limit = positive_integer(args.limit, "조회 건수")
+    if limit > sys.maxsize:
+        raise LedgerError("조회 건수가 너무 큽니다.", f"1부터 {sys.maxsize} 사이로 지정하세요.")
+    with closing(service.entries(limit=limit)) as entries:
         show_entries(entries, args.view)
 
 
@@ -226,11 +226,12 @@ def common_options(parser: LedgerParser) -> None:
     option(parser, "data-dir", type=Path, default=argparse.SUPPRESS, help="저장 폴더 (기본: ./data)")
 
 
-def commands(parser: LedgerParser, name: str):
+def commands(parser: LedgerParser, name: str) -> argparse._SubParsersAction[LedgerParser]:
     return parser.add_subparsers(dest=name, required=True)
 
 
-def command(group, name: str, description: str, handler: Handler | None = None) -> LedgerParser:
+def command(group: argparse._SubParsersAction[LedgerParser], name: str, description: str,
+            handler: Handler | None = None) -> LedgerParser:
     parser = group.add_parser(name, description=description, help=description, add_help=False, allow_abbrev=False)
     common_options(parser)
     if handler is not None:

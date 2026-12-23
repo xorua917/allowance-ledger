@@ -56,7 +56,8 @@ class LedgerTest(unittest.TestCase):
         stdin = "\n".join([day, kind, category, str(amount), memo, tags, ""])
         result = self.run_cli("add", stdin=stdin)
         identifier = TX_ID.search(result.stdout)
-        self.assertIsNotNone(identifier, result.stdout)
+        if identifier is None:
+            self.fail(f"Missing ID in {result.stdout!r}")
         return identifier[1]
 
     def entries(self) -> list[dict]:
@@ -264,7 +265,7 @@ class LedgerTest(unittest.TestCase):
         self.assertFalse(out.read_bytes().startswith(b"\xef\xbb\xbf"))
         with out.open(encoding="utf-8", newline="") as stream:
             reader = csv.DictReader(stream)
-            self.assertEqual(tuple(reader.fieldnames), CSV_COLUMNS)
+            self.assertEqual(tuple(reader.fieldnames or ()), CSV_COLUMNS)
             rows = list(reader)
         self.assertEqual([row["date"] for row in rows], ["2026-01-27", "2026-01-05"])
         self.assertEqual((rows[1]["memo"], rows[1]["tags"]), ("점심, 저녁\n메모", "meal,회사"))
@@ -336,6 +337,8 @@ class LedgerTest(unittest.TestCase):
                 if isinstance(node, ast.Import):
                     imports = [alias.name for alias in node.names]
                 if isinstance(node, ast.ImportFrom) and node.level == 0:
+                    if node.module is None:
+                        self.fail(f"Missing module name in {source}")
                     imports = [node.module]
                 for name in imports:
                     self.assertIn(name.partition(".")[0], sys.stdlib_module_names, str(source))

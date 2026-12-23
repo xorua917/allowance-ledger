@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Iterable, Iterator
+from collections.abc import Generator, Iterable, Iterator
 from itertools import chain
 import re
 import unicodedata
@@ -17,22 +17,25 @@ def character_width(character: str) -> int:
 
 
 def cell_width(value: str) -> int:
-    return sum(character_width(character) for character in value if not unicodedata.combining(character))
+    """Standard tables and compact cards share the same display units."""
+    return display_width(value)
 
 
 def printable(value: str) -> str:
-    return "".join(character if character.isprintable() else " " for character in value)
+    return "".join(character if character == JOINER or character.isprintable() else " " for character in value)
 
 
 def align_cell(value: str, width: int) -> str:
     value = printable(value)
     if cell_width(value) > width:
-        shortened = ""
-        for character in value:
-            if cell_width(shortened + character) > width - 1:
+        parts = []
+        remaining = width - 1
+        for unit, cells in display_units(value):
+            if cells > remaining:
                 break
-            shortened += character
-        value = shortened + "…"
+            parts.append(unit)
+            remaining -= cells
+        value = "".join(parts) + "…"
     return value + " " * (width - cell_width(value))
 
 
@@ -76,10 +79,6 @@ def budget_usage(expense: int, budget: int) -> str:
     return f"{whole}.{fraction}%"
 
 
-def compact_text(value: str) -> str:
-    return "".join(character if character == JOINER or character.isprintable() else " " for character in value)
-
-
 def regional_indicator(character: str) -> bool:
     return "\U0001f1e6" <= character <= "\U0001f1ff"
 
@@ -93,27 +92,35 @@ def joins_hangul(previous: str, character: str) -> bool:
     return False
 
 
+def joins_unit(unit: list[str], character: str) -> bool:
+    if character == JOINER or unit[-1] == JOINER:
+        return True
+    if unicodedata.category(character).startswith("M") or "\U0001f3fb" <= character <= "\U0001f3ff":
+        return True
+    if len(unit) == 1 and regional_indicator(unit[0]) and regional_indicator(character):
+        return True
+    return joins_hangul(unit[-1], character)
+
+
+def unit_width(unit: list[str]) -> int:
+    if len(unit) == 2 and all(regional_indicator(ch) for ch in unit):
+        return 2
+    if "\ufe0f" in unit or "\u20e3" in unit:
+        return 2
+    return max((character_width(ch) for ch in unit
+                if ch != JOINER and not unicodedata.category(ch).startswith("M")), default=0)
+
+
 def display_units(value: str) -> Iterator[tuple[str, int]]:
     """Keep common combining, Hangul jamo, and emoji sequences together."""
     unit: list[str] = []
-    cells = 0
     for character in value:
-        modifier = "\U0001f3fb" <= character <= "\U0001f3ff"
-        mark = unicodedata.category(character).startswith("M")
-        flag = len(unit) == 1 and regional_indicator(unit[0]) and regional_indicator(character)
-        joins = unit and (mark or modifier or flag or character == JOINER or unit[-1] == JOINER
-                          or joins_hangul(unit[-1], character))
-        if unit and not joins:
-            yield "".join(unit), cells
+        if unit and not joins_unit(unit, character):
+            yield "".join(unit), unit_width(unit)
             unit.clear()
-            cells = 0
         unit.append(character)
-        if modifier or flag or character in ("\ufe0f", "\u20e3"):
-            cells = max(cells, 2)
-        elif not mark and character != JOINER:
-            cells = max(cells, character_width(character))
     if unit:
-        yield "".join(unit), cells
+        yield "".join(unit), unit_width(unit)
 
 
 def display_width(value: str) -> int:
@@ -135,12 +142,12 @@ def wrap_cells(value: str, width: int) -> Iterator[str]:
             yield "".join(parts)
             parts.clear()
             used = 0
-        if parts and spaces:
+        if parts:
             parts.append(spaces)
             used += len(spaces)
         spaces = ""
         for unit, cells in units:
-            if parts and used + cells > width:
+            if used + cells > width:
                 yield "".join(parts)
                 parts.clear()
                 used = 0
@@ -150,7 +157,17 @@ def wrap_cells(value: str, width: int) -> Iterator[str]:
         yield "".join(parts)
 
 
-def compact_entry_lines(entries: Iterable[Transaction], columns: int) -> Iterator[str]:
+def compact_details(entry: Transaction, sign: str) -> Iterator[str]:
+    yield f"{sign}{entry.amount:,}원"
+    memo = printable(entry.memo).strip()
+    if memo:
+        yield f"메모  {memo}"
+    if entry.tags:
+        tags = " ".join(f"#{printable(tag)}" for tag in entry.tags)
+        yield f"태그  {tags}"
+
+
+def compact_entry_lines(entries: Iterable[Transaction], columns: int) -> Generator[str, None, None]:
     width = min(68, max(6, columns))
     rows = iter(entries)
     first = next(rows, None)
@@ -164,20 +181,13 @@ def compact_entry_lines(entries: Iterable[Transaction], columns: int) -> Iterato
         if rank > 1:
             yield ""
         kind, sign = ("수입", "+") if entry.type == "income" else ("지출", "-")
-        category = compact_text(entry.category)
+        category = printable(entry.category)
         yield from wrap_cells(f"{rank:02d}  {entry.date}  {kind} · {category}", width)
-        memo = compact_text(entry.memo).strip()
-        tags = " ".join(f"#{compact_text(tag)}" for tag in entry.tags)
-        details = [f"{sign}{entry.amount:,}원"]
-        if memo:
-            details.append(f"메모  {memo}")
-        if tags:
-            details.append(f"태그  {tags}")
-        for detail in details:
+        for detail in compact_details(entry, sign):
             for line in wrap_cells(detail, width - 4):
                 yield f"    {line}"
 
-        identifier = compact_text(entry.id)
+        identifier = printable(entry.id)
         prefix = "    ID  "
         if len(prefix) + display_width(identifier) <= width:
             yield prefix + identifier
@@ -222,5 +232,5 @@ def compact_summary_lines(month: str, summary: Summary, columns: int) -> Iterato
         yield ""
         yield from wrap_cells("지출 상위 카테고리", width)
         for rank, (category, amount) in enumerate(summary.top, 1):
-            yield from amount_row(f"{rank:02d}  {compact_text(category)}", f"{amount:,}원", width)
+            yield from amount_row(f"{rank:02d}  {printable(category)}", f"{amount:,}원", width)
     yield rule

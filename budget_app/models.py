@@ -55,8 +55,10 @@ def positive_integer(value: str | int, label: str) -> int:
 
 def parse_type(value: str) -> EntryType:
     value = value.strip().lower()
-    if value in ("income", "expense"):
-        return value
+    if value == "income":
+        return "income"
+    if value == "expense":
+        return "expense"
     raise LedgerError("거래 타입을 확인하세요.", "수입은 income, 지출은 expense를 입력하세요.")
 
 
@@ -96,6 +98,9 @@ class DateRange:
         start = Day.fromisoformat(parse_month(value) + "-01")
         end = start.replace(day=monthrange(start.year, start.month)[1])
         return cls(start, end)
+
+
+ALL_DATES = DateRange()
 
 
 @dataclass(frozen=True, slots=True)
