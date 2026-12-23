@@ -6,7 +6,7 @@
 
 **Python 3.10+** · **Standard Library** · **JSONL** · **CSV**
 
-[동료평가 가이드](docs/peer-review-guide.md) · [실행 검증 기록](docs/verification.md) · [설계 노트](docs/engineering.md)
+[PowerShell 시연 명령어](#동료평가-시연-가이드) · [동료평가 16문항](docs/peer-review-guide.md) · [실행 검증 기록](docs/verification.md) · [설계 노트](docs/engineering.md)
 
 <!-- codyssey:toc:start -->
 
@@ -64,6 +64,359 @@ python scripts/demo.py
 **실제 명령 33회로 22단계를 확인합니다.** 연습 장부에 교재비를 적고 예산 초과를 확인한 뒤, 금액을 고치고 CSV를 교환합니다. 실패해야 하는 명령은 오류와 종료 코드까지 확인해야 통과합니다. 시연이 끝나면 임시 장부를 정리합니다. 기존 `data/`는 건드리지 않습니다.
 
 발표할 때는 `python scripts/demo.py --step`으로 한 단계씩 진행하세요. [동료평가 가이드](docs/peer-review-guide.md)에서 각 질문에 맞는 단계와 코드를 찾을 수 있습니다.
+
+## 동료평가 시연 가이드
+
+Windows의 VS Code에서 이 저장소를 열고 **같은 PowerShell 터미널**에서 1번부터 순서대로 실행하세요. 단계별로 **직접 입력과 자동 입력 중 하나만** 실행합니다. 자동 입력은 `@'`부터 마지막 줄까지 한 번에 복사하세요.
+
+이 시연에서는 식비와 교통비로 예산을 초과한 뒤, 식비를 정정하고 교통비를 삭제합니다. [원클릭 시연](#원클릭-시연)과 별도로 진행하며 시연이 끝나도 CSV와 백업 파일이 남습니다.
+
+<details>
+<summary><strong>0. Python 설치</strong> · Python 3.10 이상이면 건너뛰세요</summary>
+
+```powershell
+python --version
+```
+
+Python이 없으면 [Windows용 Python 설치 관리자](https://docs.python.org/3/using/windows.html)를 설치합니다. 아래 명령은 패키지와 원본 사용 약관에 자동으로 동의하므로 약관을 확인한 뒤 실행하세요.
+
+```powershell
+winget install --id 9NQ7512CXL7T -e --accept-package-agreements --accept-source-agreements
+```
+
+VS Code를 다시 시작하고 기본 Python 버전을 설치합니다. 추가 라이브러리는 필요 없습니다.
+
+```powershell
+pymanager install default
+python --version
+```
+
+</details>
+
+### 1. 실행 환경 준비
+
+`README.md`가 있는 폴더에서 실행합니다. `$demo`는 이번 시연 전용 폴더입니다. 처음부터 다시 시연하려면 이 블록을 다시 실행하세요.
+
+```powershell
+$env:PYTHONUTF8 = "1"
+$OutputEncoding = [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+python -m budget_app -help
+$demo = Join-Path $PWD ("demo-" + (Get-Date -Format "yyyyMMdd-HHmmss-fff"))
+New-Item -ItemType Directory -Path $demo -ErrorAction Stop
+```
+
+<details>
+<summary><strong>2~4. 수입과 지출 등록</strong> · 용돈 30만 원, 식비 4만 5천 원, 교통비 1만 5천 원</summary>
+
+직접 입력할 때는 아래 표의 값을 왼쪽부터 한 줄씩 입력하세요. 자동 입력은 식비와 교통비 ID를 `$foodId`와 `$transportId`에 저장합니다. 직접 입력했다면 5번에서 확인한 전체 ID를 9번과 17번에서 입력하세요.
+
+| 단계 | 날짜 | 타입 | 카테고리 | 금액 | 메모 | 태그 |
+| --- | --- | --- | --- | ---: | --- | --- |
+| 2 | 2026-01-01 | income | salary | 300000 | 용돈 | monthly |
+| 3 | 2026-01-15 | expense | food | 45000 | 식비 | meal |
+| 4 | 2026-01-18 | expense | transport | 15000 | 교통비 | travel |
+
+### 2. 수입 등록
+
+**직접 입력**
+
+```powershell
+python -m budget_app add -data-dir "$demo/data"
+```
+
+**자동 입력**
+
+```powershell
+@'
+2026-01-01
+income
+salary
+300000
+용돈
+monthly
+'@ | python -m budget_app add -data-dir "$demo/data"
+```
+
+### 3. 식비 지출 등록
+
+**직접 입력**
+
+```powershell
+python -m budget_app add -data-dir "$demo/data"
+```
+
+**자동 입력**
+
+```powershell
+@'
+2026-01-15
+expense
+food
+45000
+식비
+meal
+'@ | python -m budget_app add -data-dir "$demo/data" | Tee-Object -Variable foodResult
+$foodId = [regex]::Match(($foodResult -join "`n"), 'id=(TX-\S+)').Groups[1].Value
+```
+
+### 4. 교통비 지출 등록
+
+**직접 입력**
+
+```powershell
+python -m budget_app add -data-dir "$demo/data"
+```
+
+**자동 입력**
+
+```powershell
+@'
+2026-01-18
+expense
+transport
+15000
+교통비
+travel
+'@ | python -m budget_app add -data-dir "$demo/data" | Tee-Object -Variable transportResult
+$transportId = [regex]::Match(($transportResult -join "`n"), 'id=(TX-\S+)').Groups[1].Value
+```
+
+</details>
+
+<details>
+<summary><strong>5~9. 조회, 검색, 예산과 수정</strong> · 사용률 120%에서 100%로</summary>
+
+### 5. 거래 목록 조회
+
+기본 목록은 최신 20건까지 표시합니다. 지금은 세 건이 보이고, 두 번째 명령에서는 교통비와 식비만 보입니다.
+
+```powershell
+python -m budget_app list -data-dir "$demo/data"
+python -m budget_app list -limit 2 -data-dir "$demo/data"
+```
+
+### 6. 조건별 검색
+
+```powershell
+# 카테고리와 태그로 각각 식비 한 건 찾기
+python -m budget_app search -category food -data-dir "$demo/data"
+python -m budget_app search -tag meal -data-dir "$demo/data"
+
+# 지출 두 건과 1월 거래 세 건 비교
+python -m budget_app search -type expense -data-dir "$demo/data"
+python -m budget_app search -from 2026-01-01 -to 2026-01-31 -data-dir "$demo/data"
+
+# 한글 메모 검색
+python -m budget_app search -q 식비 -data-dir "$demo/data"
+```
+
+### 7. 월 예산 설정 및 조회
+
+```powershell
+python -m budget_app budget set -month 2026-01 -amount 50000 -data-dir "$demo/data"
+python -m budget_app budget list -data-dir "$demo/data"
+```
+
+### 8. 월별 결산 및 예산 초과 경고
+
+```powershell
+python -m budget_app summary -month 2026-01 -data-dir "$demo/data"
+python -m budget_app summary -month 2026-01 -view compact -data-dir "$demo/data"
+```
+
+| 총수입 | 총지출 | 잔액 | 월 예산 | 사용률 | 초과액 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 300,000원 | 60,000원 | 240,000원 | 50,000원 | 120.0% | 10,000원 |
+
+### 9. 식비를 35,000원으로 수정
+
+**자동 입력으로 등록했다면** 3번에서 받은 `$foodId`를 사용합니다.
+
+```powershell
+python -m budget_app update -id $foodId -amount 35000 -data-dir "$demo/data"
+```
+
+**직접 등록했다면** 위 명령을 건너뛰고 5번 목록에서 식비의 `TX-`로 시작하는 전체 ID를 복사해 입력하세요.
+
+```powershell
+$foodId = Read-Host "식비 거래 ID"
+python -m budget_app update -id $foodId -amount 35000 -data-dir "$demo/data"
+```
+
+**수정 결과 확인** · 총지출이 50,000원, 사용률이 100.0%가 되면서 초과 경고가 사라집니다.
+
+```powershell
+python -m budget_app summary -month 2026-01 -data-dir "$demo/data"
+```
+
+</details>
+
+<details>
+<summary><strong>10~12. 카테고리와 CSV</strong> · 삭제 보호와 중복 가져오기 확인</summary>
+
+### 10. 카테고리 관리
+
+```powershell
+python -m budget_app category list -data-dir "$demo/data"
+```
+
+**직접 입력** · 추가와 삭제 질문에 모두 `hobby`를 입력합니다.
+
+```powershell
+python -m budget_app category add -data-dir "$demo/data"
+python -m budget_app category list -data-dir "$demo/data"
+python -m budget_app category remove -data-dir "$demo/data"
+```
+
+**자동 입력**
+
+```powershell
+"hobby" | python -m budget_app category add -data-dir "$demo/data"
+python -m budget_app category list -data-dir "$demo/data"
+"hobby" | python -m budget_app category remove -data-dir "$demo/data"
+```
+
+**삭제 보호 확인** · 식비 거래가 `food`를 사용 중이므로 삭제가 거절되고 종료 코드 `2`가 나오면 정상입니다.
+
+```powershell
+"food" | python -m budget_app category remove -data-dir "$demo/data"
+$LASTEXITCODE
+```
+
+### 11. CSV 내보내기
+
+```powershell
+python -m budget_app export -month 2026-01 -out "$demo/report.csv" -data-dir "$demo/data"
+Get-Content -LiteralPath "$demo/report.csv" -Encoding UTF8
+```
+
+헤더와 1월 거래 세 건을 확인합니다. 이미 `report.csv`가 있으면 덮어쓰지 않습니다.
+
+### 12. CSV 가져오기와 중복 방지
+
+원본 장부를 유지하기 위해 별도 폴더 `import-data`에서 확인합니다.
+
+```powershell
+python -m budget_app import -from "$demo/report.csv" -data-dir "$demo/import-data"
+python -m budget_app list -data-dir "$demo/import-data"
+python -m budget_app import -from "$demo/report.csv" -data-dir "$demo/import-data"
+```
+
+첫 번째 결과는 `imported=3, skipped=0`, 같은 파일을 다시 읽은 결과는 `imported=0, skipped=3`입니다.
+
+</details>
+
+<details>
+<summary><strong>13~17. 보너스 미션과 거래 삭제</strong> · 반복 거래, 월말 보정, JSONL, ZIP 백업</summary>
+
+### 13. 반복 거래 등록
+
+**직접 입력** · `31`, `expense`, `rent`, `100000`, `월세`, `fixed`를 순서대로 입력합니다.
+
+```powershell
+python -m budget_app recurring add -data-dir "$demo/data"
+```
+
+**자동 입력**
+
+```powershell
+@'
+31
+expense
+rent
+100000
+월세
+fixed
+'@ | python -m budget_app recurring add -data-dir "$demo/data"
+```
+
+**등록 결과 확인**
+
+```powershell
+python -m budget_app recurring list -data-dir "$demo/data"
+```
+
+### 14. 반복 거래 자동 생성 및 중복 방지
+
+```powershell
+python -m budget_app recurring generate -month 2026-02 -data-dir "$demo/data"
+python -m budget_app recurring generate -month 2026-02 -data-dir "$demo/data"
+python -m budget_app list -data-dir "$demo/data"
+```
+
+첫 실행은 `generated=1, skipped=0`, 두 번째는 `generated=0, skipped=1`입니다. 2월에는 31일이 없어 **2026-02-28**에 월세 한 건만 기록됩니다.
+
+### 15. JSONL 데이터 저장 확인
+
+```powershell
+Get-ChildItem -LiteralPath "$demo/data" -Filter "*.jsonl"
+Get-Content -LiteralPath "$demo/data/transactions.jsonl" -Encoding UTF8
+```
+
+거래·카테고리·예산·반복 규칙 파일 네 개와 한 줄에 거래 한 건씩 저장된 내용을 확인합니다.
+
+### 16. ZIP 백업
+
+```powershell
+python -m budget_app backup -data-dir "$demo/data"
+Get-ChildItem -LiteralPath "$demo/data/backups"
+```
+
+### 17. 교통비 거래 삭제
+
+**자동 입력으로 등록했다면** 4번에서 받은 `$transportId`를 사용합니다.
+
+```powershell
+python -m budget_app delete -id $transportId -data-dir "$demo/data"
+```
+
+**직접 등록했다면** 위 명령을 건너뛰고 교통비의 전체 ID를 입력하세요.
+
+```powershell
+$transportId = Read-Host "교통비 거래 ID"
+python -m budget_app delete -id $transportId -data-dir "$demo/data"
+```
+
+**삭제 결과 확인** · 교통비가 사라지고 1월 총지출은 35,000원이 됩니다.
+
+```powershell
+python -m budget_app list -data-dir "$demo/data"
+python -m budget_app summary -month 2026-01 -data-dir "$demo/data"
+```
+
+</details>
+
+<details>
+<summary><strong>18~20. 안정성과 성능 검증</strong> · 오류, 자동화 테스트, 10만 건 벤치마크</summary>
+
+### 18. 예외 처리
+
+잘못된 월과 음수 금액을 각각 거절하고 오류 원인, 해결 힌트, 종료 코드 `2`를 표시하는지 확인합니다.
+
+```powershell
+python -m budget_app summary -month 2026-13 -data-dir "$demo/data"
+$LASTEXITCODE
+python -m budget_app update -id $foodId -amount -1000 -data-dir "$demo/data"
+$LASTEXITCODE
+```
+
+### 19. 자동화 테스트
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+거래 등록·조회·수정·삭제, 재실행 후 데이터 유지, 입력 검증, CSV 교환, 반복 거래, 저장 원자성, 백업을 검사합니다. 마지막에 `OK`가 표시되는지 확인하세요.
+
+### 20. 거래 10만 건 성능 벤치마크 (선택)
+
+```powershell
+python -m benchmarks.ledger -rows 100000 -repeat 3
+```
+
+시연 시간이 짧다면 [기존 실측 결과와 병목 분석](docs/benchmarks.md)을 열어 최신 20건 조회와 전체 태그 검색의 처리 범위, 스트리밍과 리스트의 메모리 차이를 비교하세요.
+
+</details>
 
 ## 주요 기능
 
