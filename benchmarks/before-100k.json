@@ -1,0 +1,282 @@
+{
+  "python": "3.12.14",
+  "sqlite": "3.53.1",
+  "system": "Windows 11",
+  "fixture": {
+    "rows": 100000,
+    "rows_per_day": 100,
+    "tag_hits": 10,
+    "jsonl_bytes": 17758930,
+    "csv_bytes": 6058967
+  },
+  "repeat": 3,
+  "timings": {
+    "list_latest_20": {
+      "median_ms": 1.0035,
+      "samples_ms": [
+        1.6536,
+        0.8939,
+        1.0035
+      ],
+      "calls_per_sample": 1
+    },
+    "full_tag_search": {
+      "median_ms": 404.549,
+      "samples_ms": [
+        404.549,
+        422.4009,
+        399.3064
+      ],
+      "calls_per_sample": 1
+    },
+    "latest_month_summary": {
+      "median_ms": 13.3106,
+      "samples_ms": [
+        13.7501,
+        13.299,
+        13.3106
+      ],
+      "calls_per_sample": 1
+    },
+    "week_search": {
+      "median_ms": 12.1553,
+      "samples_ms": [
+        12.3149,
+        11.7879,
+        12.1553
+      ],
+      "calls_per_sample": 1
+    },
+    "update_oldest": {
+      "median_ms": 1115.9438,
+      "samples_ms": [
+        1115.9438,
+        1113.8314,
+        1119.965
+      ],
+      "calls_per_sample": 1
+    },
+    "delete_oldest": {
+      "median_ms": 734.4481,
+      "samples_ms": [
+        722.5906,
+        734.4481,
+        741.7256
+      ],
+      "calls_per_sample": 1
+    },
+    "add": {
+      "median_ms": 759.5839,
+      "samples_ms": [
+        758.0201,
+        759.5839,
+        808.6591
+      ],
+      "calls_per_sample": 1
+    },
+    "import_fresh_csv": {
+      "median_ms": 2675.3879,
+      "samples_ms": [
+        2675.3879,
+        2742.5548,
+        2599.1486
+      ],
+      "calls_per_sample": 1
+    },
+    "index_tag_search": {
+      "median_ms": 0.193742,
+      "samples_ms": [
+        0.201229,
+        0.181475,
+        0.193742
+      ],
+      "calls_per_sample": 100
+    }
+  },
+  "peak_python_bytes": {
+    "stream_all": 66878,
+    "materialize_all": 50377727
+  },
+  "index_prototype": {
+    "build_ms": 609.702,
+    "bytes": 13529088,
+    "query_plan": [
+      "SEARCH tags USING COVERING INDEX tag_order (tag=?)"
+    ],
+    "matched_same_ids_in_order": true
+  },
+  "profile": {
+    "full_tag_search": [
+      {
+        "file": "models.py",
+        "function": "from_record",
+        "calls": 100000,
+        "self_ms": 192.416,
+        "cumulative_ms": 979.575
+      },
+      {
+        "file": "storage.py",
+        "function": "read_rows",
+        "calls": 100001,
+        "self_ms": 137.501,
+        "cumulative_ms": 1535.781
+      },
+      {
+        "file": "decoder.py",
+        "function": "raw_decode",
+        "calls": 100000,
+        "self_ms": 124.184,
+        "cumulative_ms": 124.184
+      },
+      {
+        "file": "models.py",
+        "function": "<genexpr>",
+        "calls": 670000,
+        "self_ms": 99.597,
+        "cumulative_ms": 144.709
+      },
+      {
+        "file": "~",
+        "function": "<built-in method builtins.all>",
+        "calls": 200000,
+        "self_ms": 98.529,
+        "cumulative_ms": 275.952
+      },
+      {
+        "file": "decoder.py",
+        "function": "decode",
+        "calls": 100000,
+        "self_ms": 98.293,
+        "cumulative_ms": 305.131
+      },
+      {
+        "file": "<string>",
+        "function": "__init__",
+        "calls": 100000,
+        "self_ms": 80.538,
+        "cumulative_ms": 80.538
+      },
+      {
+        "file": "models.py",
+        "function": "read_tags",
+        "calls": 100000,
+        "self_ms": 64.237,
+        "cumulative_ms": 148.232
+      },
+      {
+        "file": "~",
+        "function": "<built-in method builtins.isinstance>",
+        "calls": 700008,
+        "self_ms": 56.828,
+        "cumulative_ms": 56.828
+      },
+      {
+        "file": "models.py",
+        "function": "parse_day",
+        "calls": 100000,
+        "self_ms": 55.173,
+        "cumulative_ms": 189.055
+      },
+      {
+        "file": "__init__.py",
+        "function": "loads",
+        "calls": 100000,
+        "self_ms": 54.305,
+        "cumulative_ms": 382.256
+      },
+      {
+        "file": "~",
+        "function": "<method 'strip' of 'str' objects>",
+        "calls": 500000,
+        "self_ms": 53.427,
+        "cumulative_ms": 53.427
+      }
+    ],
+    "import_fresh_csv": [
+      {
+        "file": "~",
+        "function": "<method 'executemany' of 'sqlite3.Connection' objects>",
+        "calls": 2,
+        "self_ms": 789.749,
+        "cumulative_ms": 3709.566
+      },
+      {
+        "file": "csv_io.py",
+        "function": "csv_rows",
+        "calls": 100001,
+        "self_ms": 402.879,
+        "cumulative_ms": 2919.475
+      },
+      {
+        "file": "encoder.py",
+        "function": "iterencode",
+        "calls": 200005,
+        "self_ms": 375.536,
+        "cumulative_ms": 375.536
+      },
+      {
+        "file": "~",
+        "function": "<built-in method nt.fsync>",
+        "calls": 5,
+        "self_ms": 226.949,
+        "cumulative_ms": 226.949
+      },
+      {
+        "file": "models.py",
+        "function": "<genexpr>",
+        "calls": 1340033,
+        "self_ms": 195.235,
+        "cumulative_ms": 283.474
+      },
+      {
+        "file": "models.py",
+        "function": "from_record",
+        "calls": 100000,
+        "self_ms": 180.288,
+        "cumulative_ms": 923.528
+      },
+      {
+        "file": "~",
+        "function": "<built-in method builtins.all>",
+        "calls": 300005,
+        "self_ms": 162.714,
+        "cumulative_ms": 476.717
+      },
+      {
+        "file": "uuid.py",
+        "function": "uuid5",
+        "calls": 100000,
+        "self_ms": 161.276,
+        "cumulative_ms": 533.663
+      },
+      {
+        "file": "<string>",
+        "function": "__init__",
+        "calls": 200000,
+        "self_ms": 151.891,
+        "cumulative_ms": 151.891
+      },
+      {
+        "file": "__init__.py",
+        "function": "dumps",
+        "calls": 200005,
+        "self_ms": 151.276,
+        "cumulative_ms": 771.212
+      },
+      {
+        "file": "encoder.py",
+        "function": "encode",
+        "calls": 200005,
+        "self_ms": 148.21,
+        "cumulative_ms": 593.034
+      },
+      {
+        "file": "uuid.py",
+        "function": "__init__",
+        "calls": 100000,
+        "self_ms": 143.783,
+        "cumulative_ms": 196.714
+      }
+    ]
+  }
+}

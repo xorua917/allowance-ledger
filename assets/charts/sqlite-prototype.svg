@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="576" height="270" viewBox="0 0 576 270" role="img" aria-labelledby="title description">
   <title id="title">SQLite 태그 색인 시제품</title>
-  <desc id="description">구축 후 조회 0.130 ms, 초기 구축 680.476 ms, 색인 파일 12.90 MiB.</desc>
+  <desc id="description">구축 후 조회 0.121 ms, 초기 구축 880.263 ms, 색인 파일 12.90 MiB.</desc>
   <style>
     text { fill: #153B36; font: 20px system-ui, 'Segoe UI', 'Noto Sans CJK KR', sans-serif; }
     .title { font-size: 29px; font-weight: 700; }
@@ -18,11 +18,11 @@
   <rect x="0.5" y="0.5" width="575" height="269" rx="12" fill="#F8F6F0" stroke="#CDD9D1"/>
   <text x="30" y="47" class="title" text-anchor="start">SQLite 태그 색인 시제품</text>
   <text x="30" y="78" class="meta" text-anchor="start">구축된 색인에서 ID 10개 조회</text>
-  <text x="30" y="131" class="key" text-anchor="start">0.130 ms</text>
+  <text x="30" y="131" class="key" text-anchor="start">0.121 ms</text>
   <text x="546" y="128" class="meta" text-anchor="end">회당 중앙값</text>
   <line x1="30.000" y1="151" x2="546.000" y2="151" class="rule"/>
   <text x="30" y="182" class="label" text-anchor="start">초기 구축</text>
-  <text x="30" y="214" class="number" text-anchor="start">680.476 ms</text>
+  <text x="30" y="214" class="number" text-anchor="start">880.263 ms</text>
   <text x="314" y="182" class="label" text-anchor="start">색인 파일</text>
   <text x="314" y="214" class="number" text-anchor="start">12.90 MiB</text>
   <text x="30" y="248" class="meta" text-anchor="start">샘플당 100회 실행 · 3개 샘플</text>

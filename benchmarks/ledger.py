@@ -13,15 +13,15 @@ from itertools import count
 import json
 from pathlib import Path
 import platform
-import pstats
 import sqlite3
+from shutil import copyfile
 from statistics import median
 from tempfile import TemporaryDirectory
 from time import perf_counter
 import tracemalloc
 
 from budget_app.csv_io import COLUMNS
-from budget_app.models import EntryType, Transaction
+from budget_app.models import DateRange, EntryType, Transaction
 from budget_app.service import BudgetService
 from budget_app.storage import LedgerStore
 
@@ -73,6 +73,10 @@ def measure(operation: Callable[[], object], expected: object, repeat: int, *, c
         for _ in range(calls):
             expect(operation(), expected)
         samples.append((perf_counter() - start) * 1000 / calls)
+    return timing_report(samples, calls)
+
+
+def timing_report(samples: list[float], calls: int) -> dict:
     return {"median_ms": round(median(samples), 6), "samples_ms": [round(value, 6) for value in samples],
             "calls_per_sample": calls}
 
@@ -90,13 +94,14 @@ def peak_memory(operation: Callable[[], object], expected: object) -> int:
 def profile_hotspots(operation: Callable[[], object], expected: object) -> list[dict]:
     profiler = cProfile.Profile()
     expect(profiler.runcall(operation), expected)
-    stats = pstats.Stats(profiler).stats.items()
-    ranked = sorted(stats, key=lambda item: item[1][2], reverse=True)
-    return [
-        {"file": Path(file).name, "function": function, "calls": calls,
-         "self_ms": round(self_time * 1000, 3), "cumulative_ms": round(total_time * 1000, 3)}
-        for (file, _, function), (_, calls, self_time, total_time, _) in ranked[:12]
-    ]
+    ranked = sorted(profiler.getstats(), key=lambda item: item.inlinetime, reverse=True)
+    hotspots = []
+    for item in ranked[:12]:
+        code = item.code
+        file, name = ("~", code) if isinstance(code, str) else (Path(code.co_filename).name, code.co_name)
+        hotspots.append({"file": file, "function": name, "calls": item.callcount,
+                         "self_ms": round(item.inlinetime * 1000, 3), "cumulative_ms": round(item.totaltime * 1000, 3)})
+    return hotspots
 
 
 def build_index(service: BudgetService, connection: sqlite3.Connection) -> None:
@@ -123,11 +128,34 @@ def benchmark(root: Path, rows: int, repeat: int) -> dict:
         destination = LedgerStore(root / f"import-{next(import_numbers)}")
         return BudgetService(destination).import_file(csv_source)
 
+    # Read identical original bytes before each mutation, outside the timer.
+    original = root / "original.jsonl"
+    copyfile(store.transaction_path, original)
+    oldest = transaction_id(rows - 1)
+    new_entry = example_transaction(rows)
+    period = DateRange(NEWEST - timedelta(days=30), NEWEST - timedelta(days=24))
+
+    def mutation(operation: Callable[[], None], expected_count: int) -> dict:
+        samples = []
+        for _ in range(repeat):
+            copyfile(original, store.transaction_path)
+            start = perf_counter()
+            operation()
+            samples.append((perf_counter() - start) * 1000)
+            with store.transaction_path.open("rb") as stream:
+                expect(sum(1 for _ in stream), expected_count)
+        copyfile(original, store.transaction_path)
+        return timing_report(samples, 1)
+
     timings = {
         "list_latest_20": measure(lambda: sum(1 for _ in service.entries(limit=20)), min(20, rows), repeat),
         "full_tag_search": measure(full_tag_search, expected_ids, repeat),
         "latest_month_summary": measure(lambda: service.summary("2026-01", 3).count, min(31 * PER_DAY, rows), repeat),
-        "update_oldest": measure(lambda: service.update(transaction_id(rows - 1), {"memo": "벤치마크 수정"}), None, repeat),
+        "week_search": measure(lambda: sum(1 for _ in service.entries(period=period)),
+                               max(0, min(rows, 31 * PER_DAY) - 24 * PER_DAY), repeat),
+        "update_oldest": mutation(lambda: service.update(oldest, {"memo": "벤치마크 수정"}), rows),
+        "delete_oldest": mutation(lambda: service.delete(oldest), rows - 1),
+        "add": mutation(lambda: service.add(new_entry), rows + 1),
         "import_fresh_csv": measure(import_fresh, (rows, 0), repeat),
     }
 
@@ -145,6 +173,7 @@ def benchmark(root: Path, rows: int, repeat: int) -> dict:
 
     return {
         "python": platform.python_version(),
+        "sqlite": sqlite3.sqlite_version,
         "system": f"{platform.system()} {platform.release()}",
         "fixture": {"rows": rows, "rows_per_day": PER_DAY, "tag_hits": len(expected_ids),
                     "jsonl_bytes": store.transaction_path.stat().st_size, "csv_bytes": csv_source.stat().st_size},

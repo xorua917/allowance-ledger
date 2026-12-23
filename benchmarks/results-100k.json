@@ -1,5 +1,6 @@
 {
   "python": "3.12.14",
+  "sqlite": "3.53.1",
   "system": "Windows 11",
   "fixture": {
     "rows": 100000,
@@ -11,66 +12,93 @@
   "repeat": 3,
   "timings": {
     "list_latest_20": {
-      "median_ms": 1.0137,
+      "median_ms": 0.8255,
       "samples_ms": [
-        1.8332,
-        1.0137,
-        0.921
+        1.2836,
+        0.8255,
+        0.8207
       ],
       "calls_per_sample": 1
     },
     "full_tag_search": {
-      "median_ms": 382.1296,
+      "median_ms": 452.863,
       "samples_ms": [
-        383.8613,
-        381.8544,
-        382.1296
+        460.5965,
+        452.863,
+        395.2237
       ],
       "calls_per_sample": 1
     },
     "latest_month_summary": {
-      "median_ms": 13.4415,
+      "median_ms": 12.9715,
       "samples_ms": [
-        13.3123,
-        13.5605,
-        13.4415
+        13.6832,
+        12.7831,
+        12.9715
+      ],
+      "calls_per_sample": 1
+    },
+    "week_search": {
+      "median_ms": 12.1001,
+      "samples_ms": [
+        12.8087,
+        11.5502,
+        12.1001
       ],
       "calls_per_sample": 1
     },
     "update_oldest": {
-      "median_ms": 1089.3928,
+      "median_ms": 841.1356,
       "samples_ms": [
-        1110.4476,
-        1077.4047,
-        1089.3928
+        808.6604,
+        841.1356,
+        866.3885
+      ],
+      "calls_per_sample": 1
+    },
+    "delete_oldest": {
+      "median_ms": 735.7269,
+      "samples_ms": [
+        735.7269,
+        721.7306,
+        858.2918
+      ],
+      "calls_per_sample": 1
+    },
+    "add": {
+      "median_ms": 859.2023,
+      "samples_ms": [
+        859.2023,
+        837.0616,
+        1602.6984
       ],
       "calls_per_sample": 1
     },
     "import_fresh_csv": {
-      "median_ms": 2995.7344,
+      "median_ms": 3130.8117,
       "samples_ms": [
-        2995.7344,
-        3329.5822,
-        2921.5262
+        2839.8966,
+        3130.8117,
+        3231.1054
       ],
       "calls_per_sample": 1
     },
     "index_tag_search": {
-      "median_ms": 0.130022,
+      "median_ms": 0.121286,
       "samples_ms": [
-        0.117663,
-        0.130022,
-        0.137828
+        0.136552,
+        0.121195,
+        0.121286
       ],
       "calls_per_sample": 100
     }
   },
   "peak_python_bytes": {
-    "stream_all": 66910,
-    "materialize_all": 50377727
+    "stream_all": 27057,
+    "materialize_all": 45574219
   },
   "index_prototype": {
-    "build_ms": 680.476,
+    "build_ms": 880.263,
     "bytes": 13529088,
     "query_plan": [
       "SEARCH tags USING COVERING INDEX tag_order (tag=?)"
@@ -83,85 +111,85 @@
         "file": "models.py",
         "function": "from_record",
         "calls": 100000,
-        "self_ms": 176.78,
-        "cumulative_ms": 920.932
-      },
-      {
-        "file": "storage.py",
-        "function": "read_rows",
-        "calls": 100001,
-        "self_ms": 114.018,
-        "cumulative_ms": 1439.386
+        "self_ms": 173.799,
+        "cumulative_ms": 892.261
       },
       {
         "file": "decoder.py",
         "function": "raw_decode",
         "calls": 100000,
-        "self_ms": 112.93,
-        "cumulative_ms": 112.93
+        "self_ms": 133.583,
+        "cumulative_ms": 133.583
       },
       {
-        "file": "~",
-        "function": "<built-in method builtins.all>",
-        "calls": 200000,
-        "self_ms": 95.027,
-        "cumulative_ms": 260.015
+        "file": "storage.py",
+        "function": "read_rows",
+        "calls": 100001,
+        "self_ms": 128.426,
+        "cumulative_ms": 1447.781
       },
       {
         "file": "models.py",
         "function": "<genexpr>",
         "calls": 670000,
-        "self_ms": 92.973,
-        "cumulative_ms": 134.65
+        "self_ms": 93.136,
+        "cumulative_ms": 134.366
+      },
+      {
+        "file": "~",
+        "function": "<built-in method builtins.all>",
+        "calls": 200000,
+        "self_ms": 93.13,
+        "cumulative_ms": 258.604
       },
       {
         "file": "decoder.py",
         "function": "decode",
         "calls": 100000,
-        "self_ms": 85.1,
-        "cumulative_ms": 304.012
-      },
-      {
-        "file": "~",
-        "function": "<method 'match' of 're.Pattern' objects>",
-        "calls": 200000,
-        "self_ms": 77.441,
-        "cumulative_ms": 77.441
+        "self_ms": 88.41,
+        "cumulative_ms": 295.867
       },
       {
         "file": "<string>",
         "function": "__init__",
         "calls": 100000,
-        "self_ms": 74.586,
-        "cumulative_ms": 74.586
-      },
-      {
-        "file": "models.py",
-        "function": "read_tags",
-        "calls": 100000,
-        "self_ms": 57.548,
-        "cumulative_ms": 135.315
+        "self_ms": 73.623,
+        "cumulative_ms": 73.623
       },
       {
         "file": "~",
         "function": "<built-in method builtins.isinstance>",
         "calls": 700008,
-        "self_ms": 52.503,
-        "cumulative_ms": 52.503
+        "self_ms": 62.729,
+        "cumulative_ms": 62.729
+      },
+      {
+        "file": "models.py",
+        "function": "read_tags",
+        "calls": 100000,
+        "self_ms": 55.663,
+        "cumulative_ms": 132.308
+      },
+      {
+        "file": "__init__.py",
+        "function": "loads",
+        "calls": 100000,
+        "self_ms": 54.617,
+        "cumulative_ms": 371.413
       },
       {
         "file": "models.py",
         "function": "parse_day",
         "calls": 100000,
-        "self_ms": 49.627,
-        "cumulative_ms": 183.545
+        "self_ms": 50.674,
+        "cumulative_ms": 169.032
       },
       {
         "file": "~",
-        "function": "<method 'strip' of 'str' objects>",
-        "calls": 500000,
-        "self_ms": 49.471,
-        "cumulative_ms": 49.471
+        "function": "<method 'match' of 're.Pattern' objects>",
+        "calls": 200000,
+        "self_ms": 44.337,
+        "cumulative_ms": 44.337
       }
     ],
     "import_fresh_csv": [
@@ -169,85 +197,85 @@
         "file": "~",
         "function": "<method 'executemany' of 'sqlite3.Connection' objects>",
         "calls": 2,
-        "self_ms": 942.225,
-        "cumulative_ms": 3824.718
-      },
-      {
-        "file": "csv_io.py",
-        "function": "csv_rows",
-        "calls": 100001,
-        "self_ms": 392.798,
-        "cumulative_ms": 2882.215
+        "self_ms": 802.504,
+        "cumulative_ms": 3429.952
       },
       {
         "file": "encoder.py",
         "function": "iterencode",
         "calls": 200005,
-        "self_ms": 373.464,
-        "cumulative_ms": 373.464
+        "self_ms": 377.649,
+        "cumulative_ms": 377.649
+      },
+      {
+        "file": "csv_io.py",
+        "function": "csv_rows",
+        "calls": 100001,
+        "self_ms": 325.034,
+        "cumulative_ms": 2627.101
       },
       {
         "file": "models.py",
         "function": "<genexpr>",
         "calls": 1340033,
-        "self_ms": 194.577,
-        "cumulative_ms": 282.607
+        "self_ms": 194.58,
+        "cumulative_ms": 283.082
       },
       {
         "file": "models.py",
         "function": "from_record",
         "calls": 100000,
-        "self_ms": 181.583,
-        "cumulative_ms": 940.325
+        "self_ms": 185.309,
+        "cumulative_ms": 938.347
       },
       {
         "file": "~",
         "function": "<built-in method builtins.all>",
         "calls": 300005,
-        "self_ms": 162.646,
-        "cumulative_ms": 475.589
+        "self_ms": 166.11,
+        "cumulative_ms": 479.923
       },
       {
-        "file": "uuid.py",
-        "function": "uuid5",
+        "file": "csv_io.py",
+        "function": "parse_csv_entry",
         "calls": 100000,
-        "self_ms": 160.814,
-        "cumulative_ms": 518.208
+        "self_ms": 161.503,
+        "cumulative_ms": 1146.181
       },
       {
         "file": "<string>",
         "function": "__init__",
         "calls": 200000,
-        "self_ms": 152.155,
-        "cumulative_ms": 152.155
+        "self_ms": 158.515,
+        "cumulative_ms": 158.515
+      },
+      {
+        "file": "uuid.py",
+        "function": "uuid5",
+        "calls": 100000,
+        "self_ms": 153.752,
+        "cumulative_ms": 502.533
       },
       {
         "file": "__init__.py",
         "function": "dumps",
         "calls": 200005,
-        "self_ms": 150.909,
-        "cumulative_ms": 762.665
-      },
-      {
-        "file": "encoder.py",
-        "function": "encode",
-        "calls": 200005,
-        "self_ms": 143.656,
-        "cumulative_ms": 585.379
-      },
-      {
-        "file": "~",
-        "function": "<built-in method builtins.isinstance>",
-        "calls": 1500169,
-        "self_ms": 143.349,
-        "cumulative_ms": 143.37
+        "self_ms": 147.721,
+        "cumulative_ms": 765.53
       },
       {
         "file": "csv_io.py",
         "function": "<genexpr>",
         "calls": 100001,
-        "self_ms": 140.747,
-        "cumulative_ms": 1464.055
+        "self_ms": 146.537,
+        "cumulative_ms": 1439.6
+      },
+      {
+        "file": "encoder.py",
+        "function": "encode",
+        "calls": 200005,
+        "self_ms": 146.054,
+        "cumulative_ms": 592.335
       }
     ]
   }
